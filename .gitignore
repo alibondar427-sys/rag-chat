@@ -3,3 +3,5 @@ venv/
 chroma_db/
 *pycache*/
 *.pyc
+data/chunks_debug.txt
+data/test_extracted.txt
