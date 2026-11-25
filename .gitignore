@@ -5,3 +5,7 @@ chroma_db/
 *.pyc
 data/chunks_debug.txt
 data/test_extracted.txt
+ask_out.txt
+data/gemini_answer.txt
+data/last_answer.txt
+data/search_results.txt
