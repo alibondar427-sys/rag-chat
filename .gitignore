@@ -9,3 +9,8 @@ ask_out.txt
 data/gemini_answer.txt
 data/last_answer.txt
 data/search_results.txt
+data/logs.db
+logs_view.txt
+ans.json
+ans.txt
+q.json
