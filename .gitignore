@@ -14,3 +14,5 @@ logs_view.txt
 ans.json
 ans.txt
 q.json
+eval_results.json
+eval_report.txt

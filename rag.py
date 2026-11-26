@@ -5,8 +5,8 @@ EMBED_MODEL = "intfloat/multilingual-e5-small"   # same model used when indexing
 COLLECTION = "docs"
 TOP_K = 4
 # Provisional: in our first test, answerable questions had distance 0.25-0.27 and an
-# unrelated one had 0.41. We will tune this number later with the 30-question golden set.
-MAX_DISTANCE = 0.35
+# Tuned with the 30-question golden set (0.35 rejected 2 answerable questions; 0.40 gave 22/22 retrieval hits and 8/8 correct refusals).
+MAX_DISTANCE = 0.40
 NOT_FOUND = "این موضوع را در اسناد پیدا نکردم."
 
 SYSTEM_PROMPT = (
