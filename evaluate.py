@@ -27,7 +27,9 @@ def call(q):
     return {"error": err}
 
 
-items = json.load(open("eval_set.json", encoding="utf-8"))
+import sys
+EVAL_FILE = sys.argv[1] if len(sys.argv) > 1 else "eval_set.json"
+items = json.load(open(EVAL_FILE, encoding="utf-8"))
 rows = []
 for it in items:
     t = time.perf_counter()

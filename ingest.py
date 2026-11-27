@@ -2,7 +2,7 @@
 from pathlib import Path
 
 import chromadb
-import fitz  # PyMuPDF
+import pymupdf  # PyMuPDF
 from sentence_transformers import SentenceTransformer
 
 from textclean import clean_text
@@ -25,13 +25,31 @@ def normalize_text(text: str) -> str:
     return clean_text(text).strip()
 
 
+def table_sentences(page) -> str:
+    """Turn each table row into a self-contained sentence (tab name + its columns)."""
+    lines = []
+    for table in page.find_tables().tables:
+        for row in table.extract()[1:]:  # skip header row
+            if not row or len(row) < 3:
+                continue
+            cols = " ".join((row[1] or "").split())
+            name = " ".join((row[2] or "").split())
+            if cols and name:
+                lines.append(f"تب {name} ستون‌های {cols} را دارد.")
+    return "\n".join(lines)
+
+
 def extract_pages(pdf_path: Path) -> list[dict]:
     """Return one dict per page: {"page": 1-based number, "text": cleaned text}."""
     pages = []
-    with fitz.open(str(pdf_path)) as doc:
+    with pymupdf.open(str(pdf_path)) as doc:
         for i, page in enumerate(doc, start=1):
             raw = page.get_text() or ""
-            pages.append({"page": i, "text": normalize_text(raw)})
+            text = normalize_text(raw)
+            extra = table_sentences(page)
+            if extra:
+                text += "\n" + extra
+            pages.append({"page": i, "text": text})
     return pages
 
 
