@@ -4,8 +4,8 @@ import re
 EMBED_MODEL = "intfloat/multilingual-e5-small"   # same model used when indexing
 COLLECTION = "docs"
 TOP_K = 4
-# Provisional: in our first test, answerable questions had distance 0.25-0.27 and an
-# Tuned with the 30-question golden set (0.35 rejected 2 answerable questions; 0.40 gave 22/22 retrieval hits and 8/8 correct refusals).
+# Tuned on the 23-question golden set for the Codenalogy report (see README).
+# Answerable distances: 0.18-0.34, unanswerable: 0.26-0.38, so this is a weak helper layer.
 MAX_DISTANCE = 0.36
 NOT_FOUND = "این موضوع را در اسناد پیدا نکردم."
 
@@ -15,6 +15,15 @@ SYSTEM_PROMPT = (
     f"اگر پاسخ در بخش‌ها نیست، دقیقاً همین جمله را بنویس: {NOT_FOUND} "
     "پاسخ را کوتاه و به فارسی بنویس و بعد از هر ادعا شماره بخش مرتبط را مثل [1] یا [2] بگذار."
 )
+
+SMALLTALK = {
+    "سلام": "سلام! هر سؤالی درباره‌ی سند دارید بپرسید.",
+    "درود": "درود! هر سؤالی درباره‌ی سند دارید بپرسید.",
+    "ممنون": "خواهش می‌کنم!",
+    "مرسی": "خواهش می‌کنم!",
+    "تشکر": "خواهش می‌کنم!",
+    "متشکرم": "خواهش می‌کنم!",
+}
 
 _state = {}
 
@@ -57,7 +66,17 @@ def cited_indexes(answer, n_chunks):
     return sorted(i for i in found if 1 <= i <= n_chunks)
 
 
+def smalltalk_reply(question):
+    """Fixed reply for a pure greeting/thanks message, else None."""
+    key = re.sub(r"[\s!.؟?،,]+", " ", question).strip()
+    return SMALLTALK.get(key)
+
+
 def answer_question(question, generate):
+    reply = smalltalk_reply(question)
+    if reply:
+        return {"answer": reply, "sources": [], "best_distance": 0.0, "llm_called": False}
+
     chunks = retrieve(question)
     best = chunks[0]["distance"] if chunks else None
     if not chunks or best > MAX_DISTANCE:
