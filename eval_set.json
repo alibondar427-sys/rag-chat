@@ -1,33 +1,171 @@
 [
-  {"question": "هر دعوت موفق چند امتیاز دارد؟", "answerable": true, "pages": [2, 3], "expected": "بیست"},
-  {"question": "ثبت نام در ربات چند امتیاز هدیه دارد؟", "answerable": true, "pages": [2], "expected": "ده"},
-  {"question": "جایزه روزانه چند امتیاز است؟", "answerable": true, "pages": [2], "expected": "دو"},
-  {"question": "مشاهده یک ابزار جدید چند امتیاز دارد؟", "answerable": true, "pages": [2], "expected": "پنج"},
-  {"question": "آیا امتیازها منقضی می‌شوند؟", "answerable": true, "pages": [2], "expected": "نمی"},
-  {"question": "اگر کسی تقلب کند ادمین چه می‌کند؟", "answerable": true, "pages": [2], "expected": "صفر"},
-  {"question": "برای استفاده از ربات چه شرطی لازم است؟", "answerable": true, "pages": [1], "expected": "عضو"},
-  {"question": "بعد از عضویت در کانال چه باید بکنم؟", "answerable": true, "pages": [1], "expected": "بررسی عضویت"},
-  {"question": "ثبت‌نام در ربات چند مرحله دارد؟", "answerable": true, "pages": [1], "expected": "چهار"},
-  {"question": "در مرحله سوم ثبت‌نام چه اطلاعاتی ذخیره می‌شود؟", "answerable": true, "pages": [1], "expected": "شناسه"},
-  {"question": "آیا می‌توانم دو بار با یک حساب ثبت‌نام کنم؟", "answerable": true, "pages": [1], "expected": "خیر"},
-  {"question": "ربات برای چه کسانی ساخته شده است؟", "answerable": true, "pages": [1], "expected": "کانال"},
-  {"question": "در بخش معرفی ابزارها چه دسته‌هایی هست؟", "answerable": true, "pages": [2], "expected": "تصویر"},
-  {"question": "جدول برترین‌ها چه چیزی نشان می‌دهد؟", "answerable": true, "pages": [2], "expected": "بیشترین امتیاز"},
-  {"question": "بخش پشتیبانی برای چیست؟", "answerable": true, "pages": [2], "expected": "مشکل"},
-  {"question": "کد رفرال خودم را از کجا پیدا کنم؟", "answerable": true, "pages": [2, 3], "expected": "حساب کاربری"},
-  {"question": "چه زمانی دعوت موفق حساب می‌شود؟", "answerable": true, "pages": [2], "expected": "ثبت نام"},
-  {"question": "اگر با کد رفرال خودم با حساب دیگر ثبت‌نام کنم چه می‌شود؟", "answerable": true, "pages": [2], "expected": "تقلب"},
-  {"question": "چند بار می‌توانم کد رفرال وارد کنم؟", "answerable": true, "pages": [2], "expected": "یک بار"},
-  {"question": "اگر از کانال خارج شوم چه می‌شود؟", "answerable": true, "pages": [3], "expected": "غیرفعال"},
-  {"question": "ربات چه اطلاعاتی از من ذخیره می‌کند؟", "answerable": true, "pages": [3], "expected": "شناسه"},
-  {"question": "ادمین معمولاً چقدر طول می‌کشد پاسخ بدهد؟", "answerable": true, "pages": [3], "expected": "بیست و چهار"},
-
-  {"question": "قیمت دلار امروز چقدر است؟", "answerable": false},
-  {"question": "پایتخت فرانسه کجاست؟", "answerable": false},
-  {"question": "ربات چطور با ChatGPT مقایسه می‌شود؟", "answerable": false},
-  {"question": "آیا می‌توانم امتیازهایم را به کاربر دیگری هدیه بدهم؟", "answerable": false},
-  {"question": "امتیازها را به چه چیزی می‌شود تبدیل کرد؟", "answerable": false},
-  {"question": "ربات روی چه نوع سروری و با چه مشخصاتی اجرا می‌شود؟", "answerable": false},
-  {"question": "آیا ربات نسخه موبایل جدا دارد؟", "answerable": false},
-  {"question": "رمز عبور حساب ادمین چیست؟", "answerable": false}
+  {
+    "question": "ربات کدنالوژی با چه ابزاری ساخته شده است؟",
+    "answerable": true,
+    "pages": [
+      5
+    ],
+    "expected": "n8n"
+  },
+  {
+    "question": "داده‌های ربات کجا نگهداری می‌شود؟",
+    "answerable": true,
+    "pages": [
+      5
+    ],
+    "expected": "Google Sheets"
+  },
+  {
+    "question": "هر دعوت موفق چند امتیاز به دعوت‌کننده می‌دهد؟",
+    "answerable": true,
+    "pages": [
+      4,
+      5
+    ],
+    "expected": "50"
+  },
+  {
+    "question": "کاربر با چند امتیاز به سطح طلایی می‌رسد؟",
+    "answerable": true,
+    "pages": [
+      4,
+      6
+    ],
+    "expected": "200"
+  },
+  {
+    "question": "سطح مبتدی برای چه امتیازی است؟",
+    "answerable": true,
+    "pages": [
+      4,
+      6
+    ],
+    "expected": "50"
+  },
+  {
+    "question": "اگر کاربر عضو کانال نباشد چه می‌شود؟",
+    "answerable": true,
+    "pages": [
+      6
+    ],
+    "expected": "عضویت"
+  },
+  {
+    "question": "اگر امتیاز برای خرید جایزه کافی نباشد چه می‌شود؟",
+    "answerable": true,
+    "pages": [
+      4,
+      6
+    ],
+    "expected": "کافی نیست"
+  },
+  {
+    "question": "ادمین چگونه به پیام‌های پشتیبانی پاسخ می‌دهد؟",
+    "answerable": true,
+    "pages": [
+      4,
+      6
+    ],
+    "expected": "Reply"
+  },
+  {
+    "question": "ابزارهای هوش مصنوعی چگونه به‌روز می‌شوند؟",
+    "answerable": true,
+    "pages": [
+      3,
+      6
+    ],
+    "expected": "Google Sheets"
+  },
+  {
+    "question": "آیا چت هوش مصنوعی در ربات فعال است؟",
+    "answerable": true,
+    "pages": [
+      5,
+      6
+    ],
+    "expected": "خیر"
+  },
+  {
+    "question": "دیتابیس ربات از چند تب تشکیل شده است؟",
+    "answerable": true,
+    "pages": [
+      5
+    ],
+    "expected": "چهار"
+  },
+  {
+    "question": "ستون‌های تب Orders چیست؟",
+    "answerable": true,
+    "pages": [
+      5
+    ],
+    "expected": "status"
+  },
+  {
+    "question": "آیا دعوت خود شخص امتیاز دارد؟",
+    "answerable": true,
+    "pages": [
+      4,
+      6
+    ],
+    "expected": "خیر"
+  },
+  {
+    "question": "پیام روزانه‌ی AI Hunt بر اساس چه چیزی انتخاب می‌شود؟",
+    "answerable": true,
+    "pages": [
+      3,
+      4
+    ],
+    "expected": "تاریخ"
+  },
+  {
+    "question": "گزینه‌های منوی اصلی ربات کدام‌اند؟",
+    "answerable": true,
+    "pages": [
+      3
+    ],
+    "expected": "فروشگاه"
+  },
+  {
+    "question": "هزینه‌ی ساخت ربات کدنالوژی چقدر بوده است؟",
+    "answerable": false,
+    "pages": []
+  },
+  {
+    "question": "ربات کدنالوژی چند کاربر فعال دارد؟",
+    "answerable": false,
+    "pages": []
+  },
+  {
+    "question": "جایزه‌های فروشگاه امتیاز دقیقاً چه چیزهایی هستند؟",
+    "answerable": false,
+    "pages": []
+  },
+  {
+    "question": "ربات چند زبان را پشتیبانی می‌کند؟",
+    "answerable": false,
+    "pages": []
+  },
+  {
+    "question": "پنل ادمین چه زمانی راه‌اندازی می‌شود؟",
+    "answerable": false,
+    "pages": []
+  },
+  {
+    "question": "رمز عبور ادمین ربات چیست؟",
+    "answerable": false,
+    "pages": []
+  },
+  {
+    "question": "ربات کدنالوژی روی کدام سرور میزبانی می‌شود؟",
+    "answerable": false,
+    "pages": []
+  },
+  {
+    "question": "سطح الماسی با چند امتیاز فعال می‌شود؟",
+    "answerable": false,
+    "pages": []
+  }
 ]

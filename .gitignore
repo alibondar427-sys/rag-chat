@@ -16,3 +16,9 @@ ans.txt
 q.json
 eval_results.json
 eval_report.txt
+bad_words.txt 
+clean_check.txt 
+digits_check.txt 
+data/chunks_view.txt 
+data/doc_text.txt 
+data/doc_text_mupdf.txt 

@@ -1,10 +1,11 @@
-"""ingest.py - extract text from a PDF, normalize it, split it into chunks, and index it in Chroma."""
-import unicodedata
+"""ingest.py - extract text from a PDF, clean it, split it into chunks, and index it in Chroma."""
 from pathlib import Path
 
 import chromadb
-from pypdf import PdfReader
+import fitz  # PyMuPDF
 from sentence_transformers import SentenceTransformer
+
+from textclean import clean_text
 
 PDF_PATH = Path("data") / "test.pdf"
 
@@ -20,17 +21,17 @@ _model = None  # loaded lazily so importing this file stays fast
 
 
 def normalize_text(text: str) -> str:
-    """NFKC converts Arabic Presentation Forms (returned by some PDFs) to normal letters."""
-    return unicodedata.normalize("NFKC", text).strip()
+    """clean_text applies NFKC plus targeted fixes for broken Persian ligatures."""
+    return clean_text(text).strip()
 
 
 def extract_pages(pdf_path: Path) -> list[dict]:
-    """Return one dict per page: {"page": 1-based number, "text": normalized text}."""
-    reader = PdfReader(str(pdf_path))
+    """Return one dict per page: {"page": 1-based number, "text": cleaned text}."""
     pages = []
-    for i, page in enumerate(reader.pages, start=1):
-        raw = page.extract_text() or ""
-        pages.append({"page": i, "text": normalize_text(raw)})
+    with fitz.open(str(pdf_path)) as doc:
+        for i, page in enumerate(doc, start=1):
+            raw = page.get_text() or ""
+            pages.append({"page": i, "text": normalize_text(raw)})
     return pages
 
 
@@ -108,8 +109,14 @@ def get_collection():
 
 
 def index_chunks(chunks: list[dict]) -> int:
-    """Embed chunks and store them in Chroma. Returns total records in the collection."""
-    collection = get_collection()
+    """Rebuild the collection from scratch, then store the chunks.
+    Returns total records in the collection."""
+    client = chromadb.PersistentClient(path=CHROMA_PATH)
+    try:
+        client.delete_collection(COLLECTION_NAME)  # drop chunks of the old document
+    except Exception:
+        pass  # collection did not exist yet
+    collection = client.get_or_create_collection(name=COLLECTION_NAME)
     texts = [c["text"] for c in chunks]
     collection.upsert(
         ids=[c["id"] for c in chunks],

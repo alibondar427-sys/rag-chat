@@ -11,6 +11,7 @@ API = "http://127.0.0.1:8000/ask"
 def norm(s):
     s = unicodedata.normalize("NFKC", s)
     s = s.replace("\u200c", " ").replace("ي", "ی").replace("ك", "ک")
+    s = s.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789"))
     return " ".join(s.split())
 
 

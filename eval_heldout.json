@@ -1,0 +1,26 @@
+[
+  {
+    "question": "در صورت مسدود شدن کاربر چه پیامی نمایش داده می‌شود؟",
+    "answerable": true,
+    "pages": [
+      3
+    ],
+    "expected": "عضویت"
+  },
+  {
+    "question": "امتیاز دعوت برای کاربری که قبلاً ثبت شده چه می‌شود؟",
+    "answerable": true,
+    "pages": [
+      6
+    ],
+    "expected": "پذیرفته نمی"
+  },
+  {
+    "question": "تب AIHunt چه ستون‌هایی دارد؟",
+    "answerable": true,
+    "pages": [
+      5
+    ],
+    "expected": "prompt"
+  }
+]
