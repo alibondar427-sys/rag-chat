@@ -1,75 +1,82 @@
 <div dir="rtl">
 
-# rag-chat: دستیار RAG فارسی (FastAPI + Chroma + Gemini)
+# دستیار RAG فارسی
 
-سرویس پرسش‌وپاسخ روی یک PDF فارسی («گزارش فنی دستیار هوشمند کدنالوژی»، ۶ صفحه). فقط از متن سند جواب می‌دهد، صفحه‌ی منبع را ذکر می‌کند و اگر جواب در سند نباشد، رد می‌کند.
+سرویس پرسش‌وپاسخ روی یک PDF فارسی (گزارش فنی «دستیار هوشمند کدنالوژی»، ۶ صفحه). فقط از متن سند جواب می‌دهد، صفحه‌ی منبع را می‌نویسد و اگر جواب در سند نباشد، رد می‌کند.
 
-## معماری
+ابزارها: FastAPI، Chroma، Gemini، PostgreSQL و Docker.
 
-```mermaid
-flowchart LR
-U[Client / Streamlit UI] --> API[FastAPI /ask]
-API --> S{Smalltalk?}
-S -- yes --> R[Fixed reply, no LLM]
-S -- no --> E[Embed query: multilingual-e5-small]
-E --> V[(Chroma: top-4 chunks)]
-V --> T{distance <= 0.36?}
-T -- no --> N[Not found reply, no LLM]
-T -- yes --> G[Gemini + grounded prompt]
-G --> A[Answer + page sources]
-A --> L[(PostgreSQL / SQLite log)]
-```
+## نحوه‌ی کار
 
-- Ingestion (ingest.py): استخراج متن با PyMuPDF، نرمال‌سازی فارسی (textclean.py: NFKC و اصلاح لیگاتور)، تبدیل ردیف جدول‌ها به جمله با page.find_tables()، chunk های ۵۰۰ کاراکتری با overlap ۱۰۰، embedding با intfloat/multilingual-e5-small و ذخیره در Chroma.
-- Retrieval (rag.py): ۴ chunk نزدیک‌تر، با آستانه‌ی فاصله MAX_DISTANCE = 0.36.
-- Generation (llm.py): Gemini با SDK google-genai. پرامپت سیستم فقط اجازه‌ی جواب از بخش‌های شماره‌دار را می‌دهد و در غیر این صورت جمله‌ی ثابت «پیدا نکردم» را می‌خواهد.
-- API (app/main.py): GET /health و POST /ask که answer، sources، best_distance و llm_called را برمی‌گرداند.
-- Logging (logger.py): اگر DATABASE_URL تنظیم باشد PostgreSQL، وگرنه SQLite (data/logs.db). خطای لاگ هیچ‌وقت API را خراب نمی‌کند.
+1. سؤال به سرویس می‌رسد. اگر فقط سلام یا تشکر باشد، جواب ثابت داده می‌شود و مدل زبانی صدا زده نمی‌شود.
+2. سؤال به بردار تبدیل می‌شود و ۴ بخش نزدیک‌تر سند پیدا می‌شود.
+3. اگر فاصله‌ی نزدیک‌ترین بخش از ۰٫۳۶ بیشتر باشد، جواب «پیدا نکردم» برمی‌گردد.
+4. در غیر این صورت مدل زبانی فقط از همان بخش‌ها جواب می‌نویسد و صفحه‌ی منبع را همراه آن برمی‌گرداند.
+5. هر پرسش‌وپاسخ در دیتابیس ثبت می‌شود.
+
+سرویس دو آدرس دارد: /health برای بررسی سلامت و /ask برای پرسش. خروجی /ask شامل جواب، منبع‌ها، فاصله و وضعیت صدازدن مدل زبانی است.
+
+## فایل‌های اصلی
+
+| فایل         | کار                                     |
+| ------------ | --------------------------------------- |
+| ingest.py    | استخراج متن، تکه‌تکه‌کردن و ساخت ایندکس |
+| textclean.py | تمیزکاری متن فارسی                      |
+| rag.py       | جستجو، ساخت پرامپت و پاسخ               |
+| llm.py       | اتصال به مدل زبانی                      |
+| app/main.py  | سرویس API                               |
+| logger.py    | ثبت لاگ در دیتابیس                      |
+| evaluate.py  | ارزیابی با مجموعه سؤال                  |
+
+## تنظیمات مهم
+
+- متن PDF با PyMuPDF استخراج می‌شود.
+- هر ردیف جدول به یک جمله تبدیل می‌شود تا در جستجو تکه‌تکه نشود.
+- بخش‌ها ۵۰۰ کاراکتر هستند و ۱۰۰ کاراکتر هم‌پوشانی دارند.
+- مدل بردارسازی: multilingual-e5-small.
+- لاگ‌ها با تنظیم DATABASE_URL در PostgreSQL ذخیره می‌شوند، وگرنه در SQLite محلی.
 
 ## ارزیابی
 
-مجموعه‌ی طلایی: ۲۳ سؤال (۱۵ پاسخ‌دار و ۸ بی‌پاسخ) در eval_set.json و ۳ سؤال held-out در eval_heldout.json. اجرا: python evaluate.py.
+مجموعه‌ی ارزیابی: ۲۳ سؤال (۱۵ پاسخ‌دار و ۸ بی‌پاسخ) در eval_set.json و ۳ سؤال جداگانه در eval_heldout.json. اجرا: python evaluate.py.
 
-| مرحله                                                          | Retrieval hit | Answer ok | Refusal ok |
-| -------------------------------------------------------------- | ------------- | --------- | ---------- |
-| اجرای اول، threshold 0.40                                      | 15/15         | 11/15     | 7/8        |
-| بعد از اصلاح ارزیاب (ارقام فارسی) و حذف یک سؤال بی‌پاسخ نادرست |               | 13/15     | 8/8        |
-| بعد از اصلاح یک expected و threshold 0.36                      |               | 14/15     | 8/8        |
-| بعد از تبدیل ردیف جدول به جمله                                 | 15/15         | 15/15     | 8/8        |
+| مرحله                                          | بازیابی درست | پاسخ درست | ردِ درست |
+| ---------------------------------------------- | ------------ | --------- | -------- |
+| اجرای اول (آستانه ۰٫۴۰)                        | 15/15        | 11/15     | 7/8      |
+| بعد از اصلاح ارزیاب و حذف یک سؤال نادرست       | —            | 13/15     | 8/8      |
+| بعد از اصلاح یک جواب مورد انتظار و آستانه ۰٫۳۶ | —            | 14/15     | 8/8      |
+| بعد از تبدیل ردیف جدول به جمله                 | 15/15        | 15/15     | 8/8      |
 
-Held-out: قبل از اصلاح جدول 2/3 و بعد از آن 3/3.
+روی ۳ سؤال جداگانه: قبل از اصلاح جدول ۲ از ۳ درست بود و بعد از آن ۳ از ۳.
 
-## محدودیت‌های شناخته‌شده (لطفاً بخوانید)
+## محدودیت‌ها
 
-- Overfitting: threshold روی همان ۲۳ سؤال تنظیم شده است.
-- Held-out کوچک: فقط ۳ سؤال است و راه‌حل جدول بعد از دیدن شکست یکی از آن‌ها نوشته شد. 3/3 نشانه‌ی اولیه است، نه اثبات.
-- Threshold لایه‌ی ضعیفی است: فاصله‌ها روی هم می‌افتند (پاسخ‌دار 0.18 تا 0.34، بی‌پاسخ 0.26 تا 0.38). فقط ۱ از ۸ سؤال بی‌پاسخ را threshold متوقف کرد و بیشتر رد کردن‌ها کار پرامپت است.
-- **table_sentences نیمه‌عمومی است**: فرض می‌کند ستون ۲ = ستون‌ها و ستون ۳ = نام تب. روی این سند فقط صفحه‌ی ۵ ردیف تولید کرد و روی جدول‌های دیگر ممکن است جمله‌ی بی‌معنی بسازد.
+- آستانه روی همان ۲۳ سؤال تنظیم شده، پس نتایج خوش‌بینانه است.
+- ۳ سؤال جداگانه کم است و راه‌حل جدول بعد از دیدن شکست یکی از آن‌ها نوشته شد. پس ۳ از ۳ نشانه‌ی اولیه است، نه اثبات.
+- آستانه‌ی فاصله لایه‌ی ضعیفی است، چون فاصله‌ی سؤال‌های پاسخ‌دار و بی‌پاسخ روی هم می‌افتد. فقط یکی از ۸ سؤال بی‌پاسخ را همین آستانه متوقف کرد و بقیه را پرامپت رد کرد.
+- تبدیل جدول به جمله فقط روی جدول‌های همین سند بررسی شده و روی جدول‌های دیگر ممکن است جمله‌ی بی‌معنی بسازد.
 - فقط روی یک سند فارسی تست شده است.
-- API احراز هویت ندارد و رمز پیش‌فرض دیتابیس در docker-compose.yml فقط برای اجرای محلی است.
-- UI مربوط به Streamlit جزو تنظیمات Docker نیست.
-
-## اجرای محلی
-
-```bash
-python -m venv venv
-venv\Scripts\activate # Windows
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
-echo GEMINI_API_KEY=your_key > .env
-python build_index.py # prints: chunks indexed: 21
-python -m uvicorn app.main:app --port 8000
-streamlit run ui.py --server.port 8501
-```
-قبل از اجرای دوباره‌ی build_index.py سرور را ببندید (قفل Chroma).
+- سرویس احراز هویت ندارد و رمز پیش‌فرض دیتابیس فقط برای اجرای محلی است.
 
 ## اجرا با Docker
 
-```bash
-echo GEMINI_API_KEY=your_key > .env
-docker compose up --build -d
-curl localhost:8000/health
-```
-image با torch فقط‌CPU ساخته می‌شود، ایندکس موقع build ساخته می‌شود و سرویس api لاگ‌ها را در PostgreSQL می‌ریزد (داده در volume به نام pgdata می‌ماند). روی GitHub Codespaces تأیید شد: build، /health، /ask با جواب و ارجاع، ثبت یک ردیف لاگ در PostgreSQL و ماندن ردیف بعد از docker compose down و up. روی Docker Desktop ویندوز تست نشده است.
+    echo GEMINI_API_KEY=your_key > .env
+    docker compose up --build -d
+    curl localhost:8000/health
+
+ساخت image، جواب با منبع، ثبت لاگ در PostgreSQL و ماندن داده بعد از خاموش و روشن‌کردن سرویس‌ها روی GitHub Codespaces تست شد. روی Docker Desktop ویندوز تست نشده است.
+
+## اجرا بدون Docker
+
+    python -m venv venv
+    venv\Scripts\activate
+    pip install torch --index-url https://download.pytorch.org/whl/cpu
+    pip install -r requirements.txt
+    echo GEMINI_API_KEY=your_key > .env
+    python build_index.py
+    python -m uvicorn app.main:app --port 8000
+    streamlit run ui.py --server.port 8501
+
+اگر build_index.py را دوباره اجرا می‌کنید، اول سرور را ببندید.
 
 </div>
